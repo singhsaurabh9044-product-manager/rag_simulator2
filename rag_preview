@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive RAG Architecture Simulator</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #131a2c;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --accent: #8b5cf6;
+            --warning: #f59e0b;
+            --border: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Control Panel */
+        .panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        select, input[type="text"], textarea {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            resize: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .knowledge-preview {
+            background: rgba(255,255,255,0.02);
+            border-radius: 6px;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            max-height: 150px;
+            overflow-y: auto;
+            border-left: 3px solid var(--accent);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Execution Pipeline Visuals */
+        .pipeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .step-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+        }
+
+        .step-card.completed {
+            border-color: var(--success);
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-number {
+            font-size: 0.75rem;
+            background-color: var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .step-card.active .step-number {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .step-card.completed .step-number {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .step-content {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: var(--bg-main);
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.02);
+            min-height: 40px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .vector-matrix {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .vector-badge {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .highlight-text {
+            color: var(--warning);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>RAG Architecture Simulator</h1>
+            <p>Trace the transition from unstructured knowledge parsing to contextual LLM orchestration.</p>
+        </header>
+
+        <div class="grid">
+            <!-- Left Panel Configuration -->
+            <div class="panel">
+                <h2>Simulation Inputs</h2>
+                
+                <div class="form-group">
+                    <label>1. Vector DB Corpus</label>
+                    <select id="corpus-select" onchange="updateCorpusPreview()">
+                        <option value="cyber">Cybersecurity Frameworks (SIEM/EDR)</option>
+                        <option value="corporate">Internal Company HR & Work Policies</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Corpus Data Chunk Preview</label>
+                    <div id="corpus-preview" class="knowledge-preview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>2. Run Context-Driven Query</label>
+                    <input type="text" id="user-query" value="How should logs be filtered in the SIEM dashboard?">
+                </div>
+
+                <button onclick="runSimulation()">Execute RAG Pipeline</button>
+            </div>
+
+            <!-- Right Visual Pipeline Stages -->
+            <div class="pipeline">
+                
+                <!-- Stage 1 -->
+                <div class="step-card" id="step-1">
+                    <div class="step-header">
+                        <span class="step-title">Stage 1: Document Ingestion & Vectorization</span>
+                        <span class="step-number">01</span>
+                    </div>
+                    <div class="step-content" id="content-1">Awaiting execution Initialization...</div>
+                </div>
+
+                <!-- Stage 2 -->
+                <div class="step-card" id="step-2">
+                    <div class="step-header">
+                        <span class="step-title">Stage 2: Query Embedding Transformation</span>
+                        <span class="step-number">02</span>
+                    </div>
+                    <div class="step-content" id="content-2">Ready to encode query...</div>
+                </div>
+
+                <!-- Stage 3 -->
+                <div class="step-card" id="step-3">
+                    <div class="step-header">
+                        <span class="step-title">Stage 3: Vector DB Similarity Matching (Top-K)</span>
+                        <span class="step-number">03</span>
+                    </div>
+                    <div class="step-content" id="content-3">Query index match pending...</div>
+                </div>
+
+                <!-- Stage 4 -->
+                <div class="step-card" id="step-4">
+                    <div class="step-header">
+                        <span class="step-title">Stage 4: Prompt Augmentation Synthesis</span>
+                        <span class="step-number">04</span>
+                    </div>
+                    <div class="step-content" id="content-4">Awaiting contextual payload construction...</div>
+                </div>
+
+                <!-- Stage 5 -->
+                <div class="step-card" id="step-5">
+                    <div class="step-header">
+                        <span class="step-title">Stage 5: Final LLM Probabilistic Generation</span>
+                        <span class="step-number">05</span>
+                    </div>
+                    <div class="step-content" id="content-5" style="font-family: inherit;">Awaiting final execution inference...</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Knowledge Bases Representing Chunked Documents
+        const databases = {
+            cyber: [
+                { id: "chunk_c1", text: "SIEM Log Search guidelines state that free-text query string execution is completely excluded from immediate release targets to guarantee platform optimization. Users must utilize visual search criteria filters instead.", keywords: ["siem", "logs", "filter", "search"] },
+                { id: "chunk_c2", text: "Vulnerability Remediation systems mandate manual partner initiation protocols. Fully automated patching remains restricted to protect server state consistency.", keywords: ["vulnerability", "remediation", "patching", "manual"] },
+                { id: "chunk_c3", text: "EDR platform integrations supported include SentinelOne, Elastic Security, and Sophos central agents via direct asynchronous API hooks.", keywords: ["edr", "sentinelone", "elastic", "sophos"] }
+            ],
+            corporate: [
+                { id: "chunk_h1", text: "The engineering team operates on a strict flexible hybrid model to comfortably balance professional deliverables alongside essential childcare needs.", keywords: ["hybrid", "work", "childcare", "office"] },
+                { id: "chunk_h2", text: "Annual performance self-reviews require detailing core milestones, strategic system rebranding projects managed, and total number of partner profiles successfully onboarded.", keywords: ["performance", "review", "rebranding", "milestones"] }
+            ]
+        };
+
+        // Initialize display content
+        function updateCorpusPreview() {
+            const currentDb = document.getElementById('corpus-select').value;
+            const previewBox = document.getElementById('corpus-preview');
+            previewBox.innerHTML = databases[currentDb].map(chunk => `<strong>[${chunk.id}]:</strong> ${chunk.text}<br><br>`).join('');
+            
+            // Set contextual default query based on selection to make evaluation simple
+            const queryInput = document.getElementById('user-query');
+            if(currentDb === 'cyber') {
+                queryInput.value = "How should logs be filtered in the SIEM dashboard?";
+            } else {
+                queryInput.value = "What is the policy regarding hybrid work setups?";
+            }
+        }
+
+        // Helper to generate a random mock embedding vector
+        function generateMockVector(dimensions = 6) {
+            let vec = [];
+            for(let i=0; i<dimensions; i++) {
+                vec.push((Math.random() * 2 - 1).toFixed(4));
+            }
+            return `[${vec.join(', ')}]`;
+        }
+
+        // Clear layout states
+        function clearPipelineStyles() {
+            for(let i=1; i<=5; i++) {
+                document.getElementById(`step-${i}`).className = "step-card";
+                document.getElementById(`content-${i}`).innerText = "...";
+            }
+        }
+
+        // Main Simulation Logic Execution Trace
+        async function runSimulation() {
+            clearPipelineStyles();
+            const dbType = document.getElementById('corpus-select').value;
+            const queryString = document.getElementById('user-query').value;
+            const targetChunks = databases[dbType];
+
+            // --- STAGE 1: INGESTION & VECTORIZATION ---
+            setStageState(1, "active");
+            let ingestionText = `Chunking data source context segments...\n\n`;
+            targetChunks.forEach(c => {
+                ingestionText += `${c.id} Vector Embedding ➔ ${generateMockVector()}\n`;
+            });
+            document.getElementById('content-1').innerText = ingestionText;
+            await sleep(1500);
+            setStageState(1, "completed");
+
+            // --- STAGE 2: QUERY EMBEDDING ---
+            setStageState(2, "active");
+            const queryVector = generateMockVector();
+            document.getElementById('content-2').innerText = `Input String: "${queryString}"\nTransforming raw string token variables into query tensor embedding:\n\nQuery Vector: ${queryVector}`;
+            await sleep(1500);
+            setStageState(2, "completed");
+
+            // --- STAGE 3: VECTOR MATCHING ---
+            setStageState(3, "active");
+            // Match calculation simulation based on primitive keyword overlap acting as vector proximity ranking
+            let matchedChunk = targetChunks[0]; 
+            let maxOverlap = 0;
+            const normalizedQuery = queryString.toLowerCase();
+            
+            targetChunks.forEach(chunk => {
+                let matchPoints = 0;
+                chunk.keywords.forEach(kw => { if(normalizedQuery.includes(kw)) matchPoints++; });
+                if(matchPoints > maxOverlap) {
+                    maxOverlap = matchPoints;
+                    matchedChunk = chunk;
+                }
+            });
+
+            let similarityText = `Calculating Cosine Similarity dot products against stored corpus vector maps...\n\n`;
+            targetChunks.forEach(c => {
+                const calculatedSim = c.id === matchedChunk.id ? (0.82 + Math.random()*0.1).toFixed(4) : (0.15 + Math.random()*0.2).toFixed(4);
+                similarityText += `Similarity Distance (${c.id}, Query) ➔ Vector Score: ${calculatedSim} ${c.id === matchedChunk.id ? '🔥 [Top Matches Ranked]' : ''}\n`;
+            });
+            document.getElementById('content-3').innerText = similarityText;
+            await sleep(1800);
+            setStageState(3, "completed");
+
+            // --- STAGE 4: PROMPT AUGMENTATION SYNTHESIS ---
+            setStageState(4, "active");
+            const structuralPromptTemplate = `[System Instructions]: Context payload is appended below. You must answer the user query relying strictly on this retrieved context dataset.\n\n[Retrieved Context Chunk Data]:\n"${matchedChunk.text}"\n\n[User Prompt Request]:\n"${queryString}"`;
+            document.getElementById('content-4').innerText = structuralPromptTemplate;
+            await sleep(2000);
+            setStageState(4, "completed");
+
+            // --- STAGE 5: FINAL LLM GENERATION ---
+            setStageState(5, "active");
+            
+            // Craft realistic inference responses tracking context precisely
+            let synthesisOutput = "";
+            if (matchedChunk.id === "chunk_c1") {
+                synthesisOutput = "Based on the platform configuration logs, free-text query options are completely omitted from immediate deployment targets to protect real-time system speed bounds. Analysts must build parameters solely using the provided visual query builder components.";
+            } else if (matchedChunk.id === "chunk_c2") {
+                synthesisOutput = "Remediation parameters require human partner execution steps. System operations prevent any automated execution routines to preserve underlying operational health consistency.";
+            } else if (matchedChunk.id === "chunk_c3") {
+                synthesisOutput = "The security architecture interfaces natively with third-party endpoint security systems, specifically executing asynchronous data transfers across SentinelOne, Elastic Security, and Sophos engines.";
+            } else if (matchedChunk.id === "chunk_h1") {
+                synthesisOutput = "Company guidelines establish an agile work architecture, framing remote and hybrid flexible profiles to support team members coordinating child supervision obligations.";
+            } else {
+                synthesisOutput = "Performance measurement criteria require compiling project timelines, technical product updates, dashboard overhauls, and processing data parameters tracking your onboarding success.";
+            }
+
+            document.getElementById('content-5').innerHTML = `<strong>Generated Grounded Response:</strong><br><span class="highlight-text">${synthesisOutput}</span>`;
+            setStageState(5, "completed");
+        }
+
+        function setStageState(stageNum, stateName) {
+            const targetEl = document.getElementById(`step-${stageNum}`);
+            if(stateName === "active") targetEl.className = "step-card active";
+            if(stateName === "completed") targetEl.className = "step-card completed";
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        // Boot-up trigger execution
+        updateCorpusPreview();
+    </script>
+</body>
+</html>
