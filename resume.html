@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saurabh Singh | AI & Security Product Nexus</title>
+    <style>
+        :root {
+            --bg-color: #0a0b10;
+            --surface-color: #121420;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --neon-cyan: #00f0ff;
+            --neon-purple: #bd00ff;
+            --border-glow: rgba(0, 240, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(189, 0, 255, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 0%, rgba(0, 240, 255, 0.05) 0px, transparent 50%);
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--surface-color);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px var(--border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+        }
+
+        /* Terminal Header */
+        header {
+            margin-bottom: 3rem;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+            padding-bottom: 2rem;
+        }
+
+        .terminal-window {
+            background: #050508;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+            position: absolute;
+            top: 10px;
+            left: 15px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .dot-r { background: #ff5f56; }
+        .dot-y { background: #ffbd2e; }
+        .dot-g { background: #27c93f; }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--neon-purple);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+
+        .meta-item strong {
+            color: var(--neon-cyan);
+        }
+
+        /* Layout Grid */
+        .resume-body {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .resume-body {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: '//';
+            color: var(--neon-cyan);
+        }
+
+        section {
+            margin-bottom: 3rem;
+        }
+
+        /* Timeline / Experience */
+        .timeline {
+            position: relative;
+            border-left: 2px solid rgba(0, 240, 255, 0.2);
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: calc(-1.5rem - 6px);
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            background: var(--surface-color);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .job-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .company-date {
+            font-size: 0.9rem;
+            color: var(--neon-purple);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .timeline-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .timeline-item li {
+            position: relative;
+            padding-left: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .timeline-item li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--neon-cyan);
+        }
+
+        /* Sidebar & Interactive Tags */
+        .skill-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .skill-group:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.05);
+        }
+
+        .skill-group h3 {
+            font-size: 1rem;
+            color: var(--text-main);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            background: #1e293b;
+            color: var(--text-main);
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .tag:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .education-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .edu-degree {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .edu-school {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Matrix Rain Canvas Canvas background effect minimized to maintain readability */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <div class="terminal-window">
+                <div class="terminal-dots">
+                    <span class="dot dot-r"></span>
+                    <span class="dot dot-y"></span>
+                    <span class="dot dot-g"></span>
+                </div>
+                <h1 id="typing-name"></h1>
+                <div class="subtitle">AI-Driven & Cybersecurity Product Lead</div>
+                
+                <div class="meta-grid">
+                    <div class="meta-item"><strong>Location:</strong> Bangalore // Remote</div>
+                    <div class="meta-item"><strong>Focus:</strong> Probabilistic Product Architecture</div>
+                    <div class="meta-item"><strong>Status:</strong> Active / SecOps Strategy</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="resume-body">
+            <!-- Left Column: Experience -->
+            <main>
+                <section>
+                    <h2>Core Mission</h2>
+                    <p style="color: var(--text-muted); font-size: 1rem;">
+                        Product Leader leveraging over 7 years of deep domain expertise across software engineering and B2B SaaS/B2C product lifecycles. Specializing in architecting complex technical infrastructure, transitioning legacy deterministic systems into predictive, AI-first models, and scaling cybersecurity paradigms (SIEM, EDR, Vulnerability Management).
+                    </p>
+                </section>
+
+                <section>
+                    <h2>Core Initiatives & History</h2>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="job-title">Product Manager — Security & Vulnerability</div>
+                            <div class="company-date">ConnectWise // Present</div>
+                            <ul>
+                                <li>Architected the structural separation of Vulnerability Management suite into independent "Assessment" and "Management" core ecosystems to optimize scaling.</li>
+                                <li>Leading development of SIEM Log Search features, engineering complex UX components like visual query builders and pre-saved query libraries optimized for MSP workflows.</li>
+                                <li>Orchestrated the strategic rebranding of Security360 to Security Dashboard and smoothly coordinated the onboarding infrastructure for 5,500+ institutional partners.</li>
+                                <li>Successfully integrated automated third-party partner-initiated remediation and BrightGauge metrics dashboards.</li>
+                            </ul>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="job-title">Product Management — High-Scale Platforms</div>
+                            <div class="company-date">Magicbricks & Justdial</div>
+                            <ul>
+                                <li>Owned critical consumer and merchant product metrics, driving engagement, conversion optimization, and continuous iteration loops for massive B2C user bases.</li>
+                                <li>Translated technical complexities into high-conversion feature rollouts using metric-driven hypotheses.</li>
+                            </ul>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="job-title">Software Engineer</div>
+                            <div class="company-date">Accenture // 2.5 Years</div>
+                            <ul>
+                                <li>Engineered robust back-end application architecture and data layers, building the foundational software engineering roots essential for technical product governance.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Column: Skills, Education, Tech Stack -->
+            <aside>
+                <section>
+                    <h2>Skill Matrix</h2>
+                    
+                    <div class="skill-group">
+                        <h3>Cybersecurity Core</h3>
+                        <div class="tags">
+                            <span class="tag">SIEM Log Search</span>
+                            <span class="tag">Vulnerability Management</span>
+                            <span class="tag">EDR Integrations</span>
+                            <span class="tag">SentinelOne</span>
+                            <span class="tag">Elastic</span>
+                            <span class="tag">Sophos</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-group">
+                        <h3>AI & Future Paradigms</h3>
+                        <div class="tags">
+                            <span class="tag">Probabilistic Modeling</span>
+                            <span class="tag">AI Product Management</span>
+                            <span class="tag">Predictive Automation</span>
+                            <span class="tag">Data-First Architecture</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-group">
+                        <h3>Product & Leadership</h3>
+                        <div class="tags">
+                            <span class="tag">PRD Engineering</span>
+                            <span class="tag">B2B SaaS Strategy</span>
+                            <span class="tag">B2C Scale Matrix</span>
+                            <span class="tag">Cross-Functional Alignment</span>
+                            <span class="tag">Mentor & Coach</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Credentials & Training</h2>
+                    <div class="education-item">
+                        <div class="edu-degree">Master of Business Administration (MBA)</div>
+                        <div class="edu-school">Product Management Specialization Focus</div>
+                    </div>
+                    <div class="education-item">
+                        <div class="edu-degree">AI Product Manager Cohort</div>
+                        <div class="edu-school">Next-Gen Predictive Models</div>
+                    </div>
+                    <div class="education-item">
+                        <div class="edu-degree">Core & Next Core Leader Graduate</div>
+                        <div class="edu-school">Advanced Leadership Architecture</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Typing Effect for Header
+        const nameText = "SYSTEM_USER: SAURABH_SINGH";
+        let idx = 0;
+        function typeName() {
+            if (idx < nameText.length) {
+                document.getElementById("typing-name").innerHTML += nameText.charAt(idx);
+                idx++;
+                setTimeout(typeName, 70);
+            }
+        }
+        window.onload = typeName;
+
+        // Ambient Matrix Rain Background Effect
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = '01';
+        const alphabet = katakana.split('');
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+
+        for( let x = 0; x < columns; x++ ) {
+            rainDrops[x] = 1;
+        }
+
+        const draw = () => {
+            ctx.fillStyle = 'rgba(10, 11, 16, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i*fontSize, rainDrops[i]*fontSize);
+
+                if(rainDrops[i]*fontSize > canvas.height && Math.random() > 0.975){
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        };
+
+        setInterval(draw, 30);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
